@@ -131,4 +131,33 @@ describe('Geohash to circle shape methods', () => {
     expect(circle.geometry.type).toBe('Polygon');
     expect(circle.geometry.coordinates[0].length).toBe(65);
   });
+
+  it('geohashToCircleGeometry should forward options instead of using them as properties', () => {
+    const geometry = geohashToCircleGeometry(testHash, 50, { steps: 16 });
+    expect(geometry.type).toBe('Polygon');
+    expect(geometry.coordinates[0].length).toBe(17);
+  });
+
+  it('geohashToCircleFeature should reject invalid steps values', () => {
+    expect(() =>
+      geohashToCircleFeature(testHash, 50, {}, { steps: 2 })
+    ).toThrow(RangeError);
+    expect(() =>
+      geohashToCircleFeature(testHash, 50, {}, { steps: 0 })
+    ).toThrow(RangeError);
+    expect(() =>
+      geohashToCircleFeature(testHash, 50, {}, { steps: 4.5 })
+    ).toThrow(RangeError);
+  });
+
+  it('geohashToPointFeature should not allow caller properties to overwrite geohash', () => {
+    const feature = geohashToPointFeature(testHash, {
+      geohash: 'wrong',
+      label: 'ok',
+    });
+    expect(feature.properties).toEqual({
+      geohash: testHash,
+      label: 'ok',
+    });
+  });
 });

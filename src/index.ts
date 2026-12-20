@@ -59,8 +59,8 @@ export function geohashToPointFeature(
   const { latitude, longitude } = getGeohashAsLatLon(geohash);
 
   return point([longitude, latitude], {
-    geohash,
     ...properties,
+    geohash,
   });
 }
 
@@ -94,7 +94,8 @@ export function geohashToCircleFeature(
   let rulerToUse = options?.ruler;
 
   if (!rulerToUse) {
-    rulerToUse = createCheapRuler(minLat);
+    const { latitude } = getGeohashAsLatLon(geohash);
+    rulerToUse = createCheapRuler(latitude);
   }
 
   const minDistance = Math.min(
@@ -110,7 +111,8 @@ export function geohashToCircleFeature(
     geohash,
     radiusCalc,
     properties,
-    options?.steps
+    options?.steps,
+    rulerToUse
   );
 }
 
@@ -129,7 +131,7 @@ export function geohashToCircleGeometry(
   percentage: number,
   options?: CircleOptions
 ): Polygon {
-  return geohashToCircleFeature(geohash, percentage, options).geometry;
+  return geohashToCircleFeature(geohash, percentage, {}, options).geometry;
 }
 
 /**

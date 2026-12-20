@@ -4,6 +4,7 @@ import { getGeohashAsLatLon } from './geohash';
 import { polygon } from './geojson';
 
 const defaultCircleSteps = 32;
+const minCircleSteps = 3;
 const startBearing = -360;
 
 export function createCheapRuler(latitude: number): CheapRuler {
@@ -38,17 +39,24 @@ export function createCircleFromGeohash(
   geohash: string,
   radius: number,
   properties: GeoJsonProperties = {},
-  steps = defaultCircleSteps
+  steps = defaultCircleSteps,
+  ruler?: CheapRuler
 ): Feature<Polygon> {
+  if (!Number.isInteger(steps) || steps < minCircleSteps) {
+    throw new RangeError(
+      `Circle steps must be an integer >= ${minCircleSteps}`
+    );
+  }
+
   const { latitude, longitude } = getGeohashAsLatLon(geohash);
 
-  const ruler = createCheapRuler(latitude);
+  const rulerToUse = ruler ?? createCheapRuler(latitude);
 
   const coords: Position[] = [];
 
   for (let i = 0; i < steps; i++) {
     const bearing = (i * startBearing) / steps;
-    coords.push(ruler.destination([longitude, latitude], radius, bearing));
+    coords.push(rulerToUse.destination([longitude, latitude], radius, bearing));
   }
 
   coords.push(coords[0]);
