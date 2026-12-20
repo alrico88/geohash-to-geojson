@@ -1,6 +1,6 @@
 {
   "name": "geohash-to-geojson",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "Library to convert geohashes to multiple GeoJSON polygons or a single GeoJSON FeatureCollection",
   "keywords": [
     "convert",
