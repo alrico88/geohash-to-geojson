@@ -28,10 +28,7 @@ export function featureCollection(features: Feature[]): FeatureCollection {
  * @param {GeoJsonProperties} properties
  * @return {Feature}
  */
-export function feature(
-  geometry: Geometry,
-  properties: GeoJsonProperties
-): Feature {
+export function feature(geometry: Geometry, properties: GeoJsonProperties): Feature {
   return {
     type: 'Feature',
     geometry,
@@ -66,10 +63,7 @@ export function polygon(
  * @param {GeoJsonProperties} properties
  * @return {Feature<Point>}
  */
-export function point(
-  coordinates: Position,
-  properties: GeoJsonProperties
-): Feature<Point> {
+export function point(coordinates: Position, properties: GeoJsonProperties): Feature<Point> {
   return feature(
     {
       type: 'Point',

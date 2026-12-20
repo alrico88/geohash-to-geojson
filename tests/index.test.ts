@@ -8,8 +8,9 @@ import {
   geohashToPointFeature,
   geohashToPolygonFeature,
   geohashToPolygonGeometry,
-} from '../src';
+} from '../src/index';
 import { getGeohashAsBBox } from '../src/helpers/geohash';
+import { createCircleFromGeohash } from '../src/helpers/utils';
 
 describe('Geohash to polygon shapes methods', () => {
   it('Same geohash should always return same GeoJSON Feature', () => {
@@ -107,8 +108,7 @@ describe('Geohash to circle shape methods', () => {
 
   it('Asking for a circle inside of a geohash, with a percentage less than 100, should not exceed the BBox of the geohash', () => {
     const geohashAsCircle = geohashToCircleFeature(testHash, 80);
-    const [minCircleLon, minCircleLat, maxCircleLon, maxCircleLat] =
-      bbox(geohashAsCircle);
+    const [minCircleLon, minCircleLat, maxCircleLon, maxCircleLat] = bbox(geohashAsCircle);
     const conditions = [
       minCircleLon > minHashLon,
       minCircleLat > minHashLat,
@@ -130,5 +130,35 @@ describe('Geohash to circle shape methods', () => {
     expect(circle.type).toBe('Feature');
     expect(circle.geometry.type).toBe('Polygon');
     expect(circle.geometry.coordinates[0].length).toBe(65);
+  });
+
+  it('geohashToCircleGeometry should forward options instead of using them as properties', () => {
+    const geometry = geohashToCircleGeometry(testHash, 50, { steps: 16 });
+    expect(geometry.type).toBe('Polygon');
+    expect(geometry.coordinates[0].length).toBe(17);
+  });
+
+  it('geohashToCircleFeature should reject invalid steps values', () => {
+    expect(() => geohashToCircleFeature(testHash, 50, {}, { steps: 2 })).toThrow(RangeError);
+    expect(() => geohashToCircleFeature(testHash, 50, {}, { steps: 0 })).toThrow(RangeError);
+    expect(() => geohashToCircleFeature(testHash, 50, {}, { steps: 4.5 })).toThrow(RangeError);
+  });
+
+  it('createCircleFromGeohash should create a default CheapRuler when omitted', () => {
+    const circle = createCircleFromGeohash(testHash, 50);
+    expect(circle.type).toBe('Feature');
+    expect(circle.geometry.type).toBe('Polygon');
+    expect(circle.geometry.coordinates[0].length).toBe(33);
+  });
+
+  it('geohashToPointFeature should not allow caller properties to overwrite geohash', () => {
+    const feature = geohashToPointFeature(testHash, {
+      geohash: 'wrong',
+      label: 'ok',
+    });
+    expect(feature.properties).toEqual({
+      geohash: testHash,
+      label: 'ok',
+    });
   });
 });

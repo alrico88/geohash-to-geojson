@@ -6,9 +6,7 @@ import ngeohash from 'ngeohash';
  * @param  {string} geohash Geohash to get BBox of
  * @return {GeographicBoundingBox} The resulting BBox as [minLon, minLat, maxLon, maxLat]
  */
-export function getGeohashAsBBox(
-  geohash: string
-): ngeohash.GeographicBoundingBox {
+export function getGeohashAsBBox(geohash: string): ngeohash.GeographicBoundingBox {
   const [minLat, minLon, maxLat, maxLon] = ngeohash.decode_bbox(geohash);
 
   return [minLon, minLat, maxLon, maxLat];

@@ -1,18 +1,14 @@
-import type CheapRuler from 'cheap-ruler';
-import type {
-  Feature,
-  FeatureCollection,
-  GeoJsonProperties,
-  Point,
-  Polygon,
-} from 'geojson';
+import type { Feature, FeatureCollection, GeoJsonProperties, Point, Polygon } from 'geojson';
 import { getGeohashAsBBox, getGeohashAsLatLon } from './helpers/geohash';
 import { featureCollection, point, polygon } from './helpers/geojson';
 import {
   createCheapRuler,
   createCircleFromGeohash,
   getDistance,
+  type RulerLike,
 } from './helpers/utils';
+
+export type { RulerLike };
 
 /**
  * Converts geohash to polygon Feature
@@ -59,13 +55,13 @@ export function geohashToPointFeature(
   const { latitude, longitude } = getGeohashAsLatLon(geohash);
 
   return point([longitude, latitude], {
-    geohash,
     ...properties,
+    geohash,
   });
 }
 
 export type CircleOptions = {
-  ruler?: CheapRuler;
+  ruler?: RulerLike;
   steps?: number;
 };
 
@@ -94,24 +90,17 @@ export function geohashToCircleFeature(
   let rulerToUse = options?.ruler;
 
   if (!rulerToUse) {
-    rulerToUse = createCheapRuler(minLat);
+    const { latitude } = getGeohashAsLatLon(geohash);
+    rulerToUse = createCheapRuler(latitude);
   }
 
-  const minDistance = Math.min(
-    getDistance(sw, se, rulerToUse),
-    getDistance(sw, nw, rulerToUse)
-  );
+  const minDistance = Math.min(getDistance(sw, se, rulerToUse), getDistance(sw, nw, rulerToUse));
   const half = 2;
   const radiusDistance = minDistance / half;
   const total = 100;
   const radiusCalc = radiusDistance * (percentage / total);
 
-  return createCircleFromGeohash(
-    geohash,
-    radiusCalc,
-    properties,
-    options?.steps
-  );
+  return createCircleFromGeohash(geohash, radiusCalc, properties, options?.steps, rulerToUse);
 }
 
 /**
@@ -129,7 +118,7 @@ export function geohashToCircleGeometry(
   percentage: number,
   options?: CircleOptions
 ): Polygon {
-  return geohashToCircleFeature(geohash, percentage, options).geometry;
+  return geohashToCircleFeature(geohash, percentage, {}, options).geometry;
 }
 
 /**
@@ -138,9 +127,7 @@ export function geohashToCircleGeometry(
  * @param {Feature[]} featuresArray Features array to wrap inside the FeatureCollection
  * @returns {FeatureCollection} FeatureCollection wrapping the Features
  */
-export function wrapAsFeatureCollection(
-  featuresArray: Feature[]
-): FeatureCollection {
+export function wrapAsFeatureCollection(featuresArray: Feature[]): FeatureCollection {
   return featureCollection(featuresArray);
 }
 
@@ -150,10 +137,6 @@ export function wrapAsFeatureCollection(
  * @param {string[]} hashes Geohashes to wrap into FeatureCollection
  * @returns {FeatureCollection} FeatureCollection with each geohash as a Polygon Feature inside
  */
-export function geohashesToFeatureCollection(
-  hashes: string[]
-): FeatureCollection {
-  return wrapAsFeatureCollection(
-    hashes.map((hash) => geohashToPolygonFeature(hash))
-  );
+export function geohashesToFeatureCollection(hashes: string[]): FeatureCollection {
+  return wrapAsFeatureCollection(hashes.map((hash) => geohashToPolygonFeature(hash)));
 }
