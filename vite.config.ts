@@ -15,6 +15,9 @@ export default defineConfig({
   pack: {
     entry: ['src/index.ts'],
     format: ['esm', 'cjs'],
+    deps: {
+      alwaysBundle: ['cheap-ruler'],
+    },
     dts: {
       generator: 'tsgo',
     },

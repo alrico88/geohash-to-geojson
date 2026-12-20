@@ -1,8 +1,14 @@
-import type CheapRuler from 'cheap-ruler';
 import type { Feature, FeatureCollection, GeoJsonProperties, Point, Polygon } from 'geojson';
 import { getGeohashAsBBox, getGeohashAsLatLon } from './helpers/geohash.ts';
 import { featureCollection, point, polygon } from './helpers/geojson.ts';
-import { createCheapRuler, createCircleFromGeohash, getDistance } from './helpers/utils.ts';
+import {
+  createCheapRuler,
+  createCircleFromGeohash,
+  getDistance,
+  type RulerLike,
+} from './helpers/utils.ts';
+
+export type { RulerLike };
 
 /**
  * Converts geohash to polygon Feature
@@ -55,7 +61,7 @@ export function geohashToPointFeature(
 }
 
 export type CircleOptions = {
-  ruler?: CheapRuler;
+  ruler?: RulerLike;
   steps?: number;
 };
 
