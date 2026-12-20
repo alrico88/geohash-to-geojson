@@ -1,243 +1,137 @@
 # geohash-to-geojson
 
+Convert geohashes into GeoJSON polygon, point, and circle features, geometries, or a FeatureCollection.
+
 ## Installation
 
-### Using npm
-
-`npm i geohash-to-geojson`
-
-### Using Yarn
-
-`yarn add geohash-to-geojson`
-
-Then import the desired functions in your code
-
-```javascript
-import {geohashToPolygonFeature} from 'geohash-to-geojson';
-
-geohashToPolygonFeature('ezjmgz');
-
-...
+```bash
+npm i geohash-to-geojson
 ```
 
-# geohash-to-geojson
+Supports both ESM and CommonJS. Requires Node.js `>=22`.
 
-## Table of contents
+## Usage
 
-### Type aliases
+### ESM
 
-- [CircleOptions](#circleoptions)
+```ts
+import { geohashToPolygonFeature } from 'geohash-to-geojson';
+
+const feature = geohashToPolygonFeature('ezjmgz');
+```
+
+### CommonJS
+
+```js
+const { geohashToPolygonFeature } = require('geohash-to-geojson');
+
+const feature = geohashToPolygonFeature('ezjmgz');
+```
+
+## API
+
+### Types
+
+#### `CircleOptions`
+
+```ts
+type CircleOptions = {
+  ruler?: CheapRuler;
+  steps?: number;
+};
+```
+
+- `ruler`: Optional `CheapRuler` instance (in `'meters'`) to reuse when computing distances and circle coordinates.
+- `steps`: Number of vertices used to approximate the circle polygon (default: `32`). Must be an integer `>= 3` or a `RangeError` is thrown.
 
 ### Functions
 
-- [geohashToCircleFeature](#geohashtocirclefeature)
-- [geohashToCircleGeometry](#geohashtocirclegeometry)
-- [geohashToPointFeature](#geohashtopointfeature)
-- [geohashToPolygonFeature](#geohashtopolygonfeature)
-- [geohashToPolygonGeometry](#geohashtopolygongeometry)
-- [geohashesToFeatureCollection](#geohashestofeaturecollection)
-- [wrapAsFeatureCollection](#wrapasfeaturecollection)
+#### `geohashToPolygonFeature(geohash, properties?)`
 
-## Type aliases
+Converts a geohash string to a GeoJSON `Feature<Polygon>` (counter-clockwise ring order).
 
-### CircleOptions
+| Parameter    | Type                | Default | Description                                  |
+| ------------ | ------------------- | ------- | -------------------------------------------- |
+| `geohash`    | `string`            | —       | Geohash to convert                           |
+| `properties` | `GeoJsonProperties` | `{}`    | Properties to embed in the resulting Feature |
 
-Ƭ **CircleOptions**: `Object`
+Returns `Feature<Polygon>`.
 
-#### Type declaration
+#### `geohashToPolygonGeometry(geohash)`
 
-| Name     | Type         |
-| :------- | :----------- |
-| `ruler?` | `CheapRuler` |
-| `steps?` | `number`     |
+Converts a geohash string to a GeoJSON `Polygon` geometry.
 
-#### Defined in
+| Parameter | Type     | Description        |
+| --------- | -------- | ------------------ |
+| `geohash` | `string` | Geohash to convert |
 
-[index.ts:54](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L54)
+Returns `Polygon`.
 
-## Functions
+#### `geohashToPointFeature(geohash, properties?)`
 
-### geohashToCircleFeature
+Converts a geohash string to a GeoJSON `Feature<Point>` at the geohash centroid. The computed `geohash` property is always preserved (caller properties are spread before `geohash`).
 
-▸ **geohashToCircleFeature**(`geohash`, `percentage`, `properties?`, `options?`): `Feature`<`Polygon`\>
+| Parameter    | Type                | Default | Description                                             |
+| ------------ | ------------------- | ------- | ------------------------------------------------------- |
+| `geohash`    | `string`            | —       | Geohash to convert                                      |
+| `properties` | `GeoJsonProperties` | `{}`    | Additional properties to embed in the resulting Feature |
 
-Converts geohash to a circle Feature, based on % of the size desired
+Returns `Feature<Point>`.
 
-**`export`**
+#### `geohashToCircleFeature(geohash, percentage, properties?, options?)`
 
-#### Parameters
+Converts a geohash string to a circular GeoJSON `Feature<Polygon>` covering `percentage`% of the smallest side of the geohash bounding box. Uses a `CheapRuler` initialized at the geohash centroid latitude unless `options.ruler` is provided.
 
-| Name         | Type                              | Description                                             |
-| :----------- | :-------------------------------- | :------------------------------------------------------ |
-| `geohash`    | `string`                          | Geohash to convert to circle                            |
-| `percentage` | `number`                          | Percentage of the geohash area to cover with the circle |
-| `properties` | `GeoJsonProperties`               | -                                                       |
-| `options?`   | [`CircleOptions`](#circleoptions) | -                                                       |
+| Parameter    | Type                | Default     | Description                                  |
+| ------------ | ------------------- | ----------- | -------------------------------------------- |
+| `geohash`    | `string`            | —           | Geohash to convert                           |
+| `percentage` | `number`            | —           | Percentage of the geohash size to cover      |
+| `properties` | `GeoJsonProperties` | `{}`        | Properties to embed in the resulting Feature |
+| `options`    | `CircleOptions`     | `undefined` | Optional `ruler` and `steps` settings        |
 
-#### Returns
+Returns `Feature<Polygon>`. Throws `RangeError` if `options.steps` is not an integer `>= 3`.
 
-`Feature`<`Polygon`\>
+#### `geohashToCircleGeometry(geohash, percentage, options?)`
 
-The geohash as a circle Polygon Feature
+Converts a geohash string to a circular GeoJSON `Polygon` geometry.
 
-#### Defined in
+| Parameter    | Type            | Default     | Description                             |
+| ------------ | --------------- | ----------- | --------------------------------------- |
+| `geohash`    | `string`        | —           | Geohash to convert                      |
+| `percentage` | `number`        | —           | Percentage of the geohash size to cover |
+| `options`    | `CircleOptions` | `undefined` | Optional `ruler` and `steps` settings   |
 
-[index.ts:71](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L71)
+Returns `Polygon`.
 
----
+#### `wrapAsFeatureCollection(featuresArray)`
 
-### geohashToCircleGeometry
+Wraps an array of GeoJSON `Feature` objects in a `FeatureCollection`.
 
-▸ **geohashToCircleGeometry**(`geohash`, `percentage`, `options?`): `Polygon`
+| Parameter       | Type        | Description      |
+| --------------- | ----------- | ---------------- |
+| `featuresArray` | `Feature[]` | Features to wrap |
 
-Converts geohash to a circle Polygon Geometry, based on % of the size desired
+Returns `FeatureCollection`.
 
-**`export`**
+#### `geohashesToFeatureCollection(hashes)`
 
-#### Parameters
+Converts an array of geohashes into a `FeatureCollection` of polygon features.
 
-| Name         | Type                              | Description                                             |
-| :----------- | :-------------------------------- | :------------------------------------------------------ |
-| `geohash`    | `string`                          | Geohash to convert to circle                            |
-| `percentage` | `number`                          | Percentage of the geohash area to cover with the circle |
-| `options?`   | [`CircleOptions`](#circleoptions) | -                                                       |
+| Parameter | Type       | Description          |
+| --------- | ---------- | -------------------- |
+| `hashes`  | `string[]` | Geohashes to convert |
 
-#### Returns
+Returns `FeatureCollection`.
 
-`Polygon`
+## Development
 
-The geohash as a circle Polygon Geometry
+```bash
+bun install
+bun run check
+bun run coverage
+bun run build
+```
 
-#### Defined in
+## License
 
-[index.ts:103](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L103)
-
----
-
-### geohashToPointFeature
-
-▸ **geohashToPointFeature**(`geohash`, `properties?`): `Feature`<`Point`\>
-
-Converts geohash to point feature, for centroid coordinates
-
-**`export`**
-
-#### Parameters
-
-| Name         | Type                | Description                         |
-| :----------- | :------------------ | :---------------------------------- |
-| `geohash`    | `string`            | Geohash to convert to Point Feature |
-| `properties` | `GeoJsonProperties` | -                                   |
-
-#### Returns
-
-`Feature`<`Point`\>
-
-The geohash centroid as a Point Feature
-
-#### Defined in
-
-[index.ts:45](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L45)
-
----
-
-### geohashToPolygonFeature
-
-▸ **geohashToPolygonFeature**(`geohash`, `properties?`): `Feature`<`Polygon`\>
-
-Converts geohash to polygon Feature
-
-**`export`**
-
-#### Parameters
-
-| Name         | Type                | Description                           |
-| :----------- | :------------------ | :------------------------------------ |
-| `geohash`    | `string`            | Geohash to convert to Polygon Feature |
-| `properties` | `GeoJsonProperties` | -                                     |
-
-#### Returns
-
-`Feature`<`Polygon`\>
-
-#### Defined in
-
-[index.ts:15](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L15)
-
----
-
-### geohashToPolygonGeometry
-
-▸ **geohashToPolygonGeometry**(`geohash`): `Polygon`
-
-Converts geohash to polygon Geometry
-
-**`export`**
-
-#### Parameters
-
-| Name      | Type     | Description                        |
-| :-------- | :------- | :--------------------------------- |
-| `geohash` | `string` | Geohash to get as Polygon Geometry |
-
-#### Returns
-
-`Polygon`
-
-The Polygon Geometry representing the geohash
-
-#### Defined in
-
-[index.ts:33](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L33)
-
----
-
-### geohashesToFeatureCollection
-
-▸ **geohashesToFeatureCollection**(`hashes`): `FeatureCollection`
-
-Converts array of geohashes to GeoJSON FeatureCollection
-
-**`export`**
-
-#### Parameters
-
-| Name     | Type       | Description                              |
-| :------- | :--------- | :--------------------------------------- |
-| `hashes` | `string`[] | Geohashes to wrap into FeatureCollection |
-
-#### Returns
-
-`FeatureCollection`
-
-FeatureCollection with each geohash as a Polygon Feature inside
-
-#### Defined in
-
-[index.ts:125](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L125)
-
----
-
-### wrapAsFeatureCollection
-
-▸ **wrapAsFeatureCollection**(`featuresArray`): `FeatureCollection`
-
-Helper function to wrap geohash features converted using geohashToPolygonFeature in a FeatureCollection
-
-**`export`**
-
-#### Parameters
-
-| Name            | Type                                          | Description                                         |
-| :-------------- | :-------------------------------------------- | :-------------------------------------------------- |
-| `featuresArray` | `Feature`<`Geometry`, `GeoJsonProperties`\>[] | Features array to wrap inside the FeatureCollection |
-
-#### Returns
-
-`FeatureCollection`
-
-FeatureCollection wrapping the Features
-
-#### Defined in
-
-[index.ts:114](https://github.com/alrico88/geohash-to-geojson/blob/master/src/index.ts#L114)
+MIT

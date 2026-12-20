@@ -1,7 +1,7 @@
 import CheapRuler from 'cheap-ruler';
 import type { Feature, GeoJsonProperties, Polygon, Position } from 'geojson';
-import { getGeohashAsLatLon } from './geohash';
-import { polygon } from './geojson';
+import { getGeohashAsLatLon } from './geohash.ts';
+import { polygon } from './geojson.ts';
 
 const defaultCircleSteps = 32;
 const minCircleSteps = 3;
@@ -18,11 +18,7 @@ export function createCheapRuler(latitude: number): CheapRuler {
  * @param  {Position} pointB Second point
  * @return {number} Distance in meters
  */
-export function getDistance(
-  pointA: Position,
-  pointB: Position,
-  ruler: CheapRuler
-): number {
+export function getDistance(pointA: Position, pointB: Position, ruler: CheapRuler): number {
   return ruler.distance(pointA as [number, number], pointB as [number, number]);
 }
 
@@ -43,9 +39,7 @@ export function createCircleFromGeohash(
   ruler?: CheapRuler
 ): Feature<Polygon> {
   if (!Number.isInteger(steps) || steps < minCircleSteps) {
-    throw new RangeError(
-      `Circle steps must be an integer >= ${minCircleSteps}`
-    );
+    throw new RangeError(`Circle steps must be an integer >= ${minCircleSteps}`);
   }
 
   const { latitude, longitude } = getGeohashAsLatLon(geohash);

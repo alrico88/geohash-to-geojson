@@ -8,8 +8,9 @@ import {
   geohashToPointFeature,
   geohashToPolygonFeature,
   geohashToPolygonGeometry,
-} from '../src';
-import { getGeohashAsBBox } from '../src/helpers/geohash';
+} from '../src/index.ts';
+import { getGeohashAsBBox } from '../src/helpers/geohash.ts';
+import { createCircleFromGeohash } from '../src/helpers/utils.ts';
 
 describe('Geohash to polygon shapes methods', () => {
   it('Same geohash should always return same GeoJSON Feature', () => {
@@ -107,8 +108,7 @@ describe('Geohash to circle shape methods', () => {
 
   it('Asking for a circle inside of a geohash, with a percentage less than 100, should not exceed the BBox of the geohash', () => {
     const geohashAsCircle = geohashToCircleFeature(testHash, 80);
-    const [minCircleLon, minCircleLat, maxCircleLon, maxCircleLat] =
-      bbox(geohashAsCircle);
+    const [minCircleLon, minCircleLat, maxCircleLon, maxCircleLat] = bbox(geohashAsCircle);
     const conditions = [
       minCircleLon > minHashLon,
       minCircleLat > minHashLat,
@@ -139,15 +139,16 @@ describe('Geohash to circle shape methods', () => {
   });
 
   it('geohashToCircleFeature should reject invalid steps values', () => {
-    expect(() =>
-      geohashToCircleFeature(testHash, 50, {}, { steps: 2 })
-    ).toThrow(RangeError);
-    expect(() =>
-      geohashToCircleFeature(testHash, 50, {}, { steps: 0 })
-    ).toThrow(RangeError);
-    expect(() =>
-      geohashToCircleFeature(testHash, 50, {}, { steps: 4.5 })
-    ).toThrow(RangeError);
+    expect(() => geohashToCircleFeature(testHash, 50, {}, { steps: 2 })).toThrow(RangeError);
+    expect(() => geohashToCircleFeature(testHash, 50, {}, { steps: 0 })).toThrow(RangeError);
+    expect(() => geohashToCircleFeature(testHash, 50, {}, { steps: 4.5 })).toThrow(RangeError);
+  });
+
+  it('createCircleFromGeohash should create a default CheapRuler when omitted', () => {
+    const circle = createCircleFromGeohash(testHash, 50);
+    expect(circle.type).toBe('Feature');
+    expect(circle.geometry.type).toBe('Polygon');
+    expect(circle.geometry.coordinates[0].length).toBe(33);
   });
 
   it('geohashToPointFeature should not allow caller properties to overwrite geohash', () => {

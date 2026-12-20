@@ -1,18 +1,8 @@
 import type CheapRuler from 'cheap-ruler';
-import type {
-  Feature,
-  FeatureCollection,
-  GeoJsonProperties,
-  Point,
-  Polygon,
-} from 'geojson';
-import { getGeohashAsBBox, getGeohashAsLatLon } from './helpers/geohash';
-import { featureCollection, point, polygon } from './helpers/geojson';
-import {
-  createCheapRuler,
-  createCircleFromGeohash,
-  getDistance,
-} from './helpers/utils';
+import type { Feature, FeatureCollection, GeoJsonProperties, Point, Polygon } from 'geojson';
+import { getGeohashAsBBox, getGeohashAsLatLon } from './helpers/geohash.ts';
+import { featureCollection, point, polygon } from './helpers/geojson.ts';
+import { createCheapRuler, createCircleFromGeohash, getDistance } from './helpers/utils.ts';
 
 /**
  * Converts geohash to polygon Feature
@@ -98,22 +88,13 @@ export function geohashToCircleFeature(
     rulerToUse = createCheapRuler(latitude);
   }
 
-  const minDistance = Math.min(
-    getDistance(sw, se, rulerToUse),
-    getDistance(sw, nw, rulerToUse)
-  );
+  const minDistance = Math.min(getDistance(sw, se, rulerToUse), getDistance(sw, nw, rulerToUse));
   const half = 2;
   const radiusDistance = minDistance / half;
   const total = 100;
   const radiusCalc = radiusDistance * (percentage / total);
 
-  return createCircleFromGeohash(
-    geohash,
-    radiusCalc,
-    properties,
-    options?.steps,
-    rulerToUse
-  );
+  return createCircleFromGeohash(geohash, radiusCalc, properties, options?.steps, rulerToUse);
 }
 
 /**
@@ -140,9 +121,7 @@ export function geohashToCircleGeometry(
  * @param {Feature[]} featuresArray Features array to wrap inside the FeatureCollection
  * @returns {FeatureCollection} FeatureCollection wrapping the Features
  */
-export function wrapAsFeatureCollection(
-  featuresArray: Feature[]
-): FeatureCollection {
+export function wrapAsFeatureCollection(featuresArray: Feature[]): FeatureCollection {
   return featureCollection(featuresArray);
 }
 
@@ -152,10 +131,6 @@ export function wrapAsFeatureCollection(
  * @param {string[]} hashes Geohashes to wrap into FeatureCollection
  * @returns {FeatureCollection} FeatureCollection with each geohash as a Polygon Feature inside
  */
-export function geohashesToFeatureCollection(
-  hashes: string[]
-): FeatureCollection {
-  return wrapAsFeatureCollection(
-    hashes.map((hash) => geohashToPolygonFeature(hash))
-  );
+export function geohashesToFeatureCollection(hashes: string[]): FeatureCollection {
+  return wrapAsFeatureCollection(hashes.map((hash) => geohashToPolygonFeature(hash)));
 }
