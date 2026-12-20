@@ -8,9 +8,9 @@ import {
   geohashToPointFeature,
   geohashToPolygonFeature,
   geohashToPolygonGeometry,
-} from '../src/index.ts';
-import { getGeohashAsBBox } from '../src/helpers/geohash.ts';
-import { createCircleFromGeohash } from '../src/helpers/utils.ts';
+} from '../src/index';
+import { getGeohashAsBBox } from '../src/helpers/geohash';
+import { createCircleFromGeohash } from '../src/helpers/utils';
 
 describe('Geohash to polygon shapes methods', () => {
   it('Same geohash should always return same GeoJSON Feature', () => {

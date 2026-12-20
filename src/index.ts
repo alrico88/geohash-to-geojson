@@ -1,12 +1,12 @@
 import type { Feature, FeatureCollection, GeoJsonProperties, Point, Polygon } from 'geojson';
-import { getGeohashAsBBox, getGeohashAsLatLon } from './helpers/geohash.ts';
-import { featureCollection, point, polygon } from './helpers/geojson.ts';
+import { getGeohashAsBBox, getGeohashAsLatLon } from './helpers/geohash';
+import { featureCollection, point, polygon } from './helpers/geojson';
 import {
   createCheapRuler,
   createCircleFromGeohash,
   getDistance,
   type RulerLike,
-} from './helpers/utils.ts';
+} from './helpers/utils';
 
 export type { RulerLike };
 

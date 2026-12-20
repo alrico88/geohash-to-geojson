@@ -1,7 +1,7 @@
 import CheapRuler from 'cheap-ruler';
 import type { Feature, GeoJsonProperties, Polygon, Position } from 'geojson';
-import { getGeohashAsLatLon } from './geohash.ts';
-import { polygon } from './geojson.ts';
+import { getGeohashAsLatLon } from './geohash';
+import { polygon } from './geojson';
 
 export interface RulerLike {
   distance(a: [number, number], b: [number, number]): number;
